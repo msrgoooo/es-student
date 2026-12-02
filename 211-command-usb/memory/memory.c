@@ -166,7 +166,7 @@ void fw_info(void)
 void boot_info(void)
 {
     // указатель на таблицу векторов и два первых слова из неё
-    uint32_t *vtable   = (uint32_t *)XIP_BASE;
+    uint32_t *vtable   = (uint32_t *)&__boot2_end__;
     uint32_t stack_top = vtable[0];
     uint32_t reset     = vtable[1];
 
@@ -174,11 +174,11 @@ void boot_info(void)
     volatile uint32_t *gpio_in = (volatile uint32_t *)0xd0000004u;
     uint32_t led_bit = (*gpio_in >> led_pin()) & 1u;
 
-    printf("vector table   — 0x%08x\n", (unsigned)(uintptr_t)vtable);
-    printf("  stack top    — 0x%08x\n", (unsigned)stack_top);
-    printf("  reset        — 0x%08x\n", (unsigned)reset);
-    printf("  reset (even) — 0x%08x\n", (unsigned)(reset & ~1u));
-    printf("gpio in        — 0x%08x\n", (unsigned)(uintptr_t)gpio_in);
-    printf("  led bit      — %u\n",     (unsigned)led_bit);
-    printf("  gpio_get     — %u\n",     (unsigned)gpio_get(led_pin()));
+    printf("vector table   0x%08x\n", (unsigned)(uintptr_t)vtable);
+    printf("  stack top    0x%08x\n", (unsigned)stack_top);
+    printf("  reset        0x%08x\n", (unsigned)reset);
+    printf("  reset (even) 0x%08x\n", (unsigned)(reset & ~1u));
+    printf("gpio in        0x%08x\n", (unsigned)(uintptr_t)gpio_in);
+    printf("  led bit      %u\n",     (unsigned)led_bit);
+    printf("  gpio_get     %u\n",     (unsigned)gpio_get(led_pin()));
 }
