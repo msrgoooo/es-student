@@ -1,29 +1,29 @@
 #include "led.h"
-#include "hardware/gpio.h"
 
-const uint LED_PIN = 25;
-
-static bool led_state = false;
+#define LED_PIN 25
 
 void led_init(void)
 {
     gpio_init(LED_PIN);
     gpio_set_dir(LED_PIN, GPIO_OUT);
-    led_set(false);
 }
 
 void led_set(bool on)
 {
-    led_state = on;
-    gpio_put(LED_PIN, led_state);
+    gpio_put(LED_PIN, on);
 }
 
 void led_toggle(void)
 {
-    led_set(!led_state);
+    gpio_xor_mask(1u << LED_PIN);
 }
 
 bool led_is_on(void)
 {
-    return led_state;
+    return gpio_get(LED_PIN);
+}
+
+uint led_pin(void)
+{
+    return LED_PIN;
 }
