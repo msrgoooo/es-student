@@ -3,12 +3,14 @@
 устройство: 2e8a:000a
 серийный номер: 5035586062AB329F
 порт: COM7
-начало: 2026-12-03T20:46:37
+начало: 2026-12-03T20:52:18
    0.000 --> calc_pi
-   0.000 <-- dbg read_line:156 got [A[B[B[B[A[A[B[B[B[A
-   0.016 <-- err handle_command:137 unknown command: [A[B[B[B[A[A[B[B[B[A
+   0.000 <-- calc_pi
+   0.000 <-- dbg read_line:156 got calc_pi
    1.032 --> uptime
-   1.032 <-- uptime
-   1.047 <-- dbg read_line:156 got uptime
-   1.047 <-- uptime: 284823 ms
-итог: отправлено команд 2, принято строк 5
+   4.688 <-- pi: 3.14159165
+   4.703 <-- time: 4698 ms
+   4.703 <-- uptime
+   4.703 <-- dbg read_line:156 got uptime
+   4.703 <-- uptime: 9421 ms
+итог: отправлено команд 2, принято строк 7
