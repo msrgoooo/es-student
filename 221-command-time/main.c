@@ -7,6 +7,7 @@
 #include "memory.h"
 #include "command.h"
 #include "clock.h"
+#include "profiling.h"
 
 #define LINE_SIZE 32
 
@@ -26,17 +27,14 @@ volatile double pi_result;
 
 double calc_pi(uint terms)
 {
-    // сумма ряда и знак очередного члена, оба double
     double sum = 0.0;
     double sign = 1.0;
 
-    // для k от 0 до terms: прибавить к сумме sign / (2k + 1) и сменить знак
     for (uint k = 0; k < terms; k++) {
         sum += sign / (2.0 * k + 1.0);
         sign = -sign;
     }
 
-    // вернуть сумму, умноженную на 4
     return 4.0 * sum;
 }
 
@@ -46,50 +44,15 @@ struct command_t
     command_handler_t handler;
 };
 
-static void cmd_info(void)
-{
-    device_info();
-}
-
-static void cmd_version(void)
-{
-    log_version();
-}
-
-static void cmd_ping(void)
-{
-    printf("pong\n");
-}
-
-static void cmd_mem_info(void)
-{
-    mem_info();
-}
-
-static void cmd_fw_info(void)
-{
-    fw_info();
-}
-
-static void cmd_dev_info(void)
-{
-    dev_info();
-}
-
-static void cmd_boot_info(void)
-{
-    boot_info();
-}
-
-static void cmd_clk_info(void)
-{
-    clk_info();
-}
-
-static void cmd_uptime(void)
-{
-    uptime();
-}
+static void cmd_info(void)      { device_info(); }
+static void cmd_version(void)   { log_version(); }
+static void cmd_ping(void)      { printf("pong\n"); }
+static void cmd_mem_info(void)  { mem_info(); }
+static void cmd_fw_info(void)   { fw_info(); }
+static void cmd_dev_info(void)  { dev_info(); }
+static void cmd_boot_info(void) { boot_info(); }
+static void cmd_clk_info(void)  { clk_info(); }
+static void cmd_uptime(void)    { uptime(); }
 
 void cmd_calc_pi(void)
 {
@@ -101,23 +64,34 @@ void cmd_calc_pi(void)
     printf("time: %llu ms\n", spent_us / 1000);
 }
 
+static void main_time_exec(void)
+{
+    printf("iteration avg %.2f us, max %u us\n",
+           profiling_avg_us(), (unsigned)profiling_max_us());
+}
+
+static void main_time_reset(void)
+{
+    profiling_reset_max();
+    printf("max reset\n");
+}
+
 const struct command_t commands[] = {
-    { "info",    cmd_info    },
-    { "version", cmd_version },
-    { "ping",    cmd_ping    },
-    { "mem_info", cmd_mem_info},
-    { "fw_info", cmd_fw_info},
-    { "dev_info", cmd_dev_info},
-    { "boot_info", cmd_boot_info},
-    { "clk_info", cmd_clk_info},
-    { "uptime", cmd_uptime},
-    { "calc_pi", cmd_calc_pi},
-};  
+    { "info",            cmd_info         },
+    { "version",         cmd_version      },
+    { "ping",            cmd_ping         },
+    { "mem_info",        cmd_mem_info     },
+    { "fw_info",         cmd_fw_info      },
+    { "dev_info",        cmd_dev_info     },
+    { "boot_info",       cmd_boot_info    },
+    { "clk_info",        cmd_clk_info     },
+    { "uptime",          cmd_uptime       },
+    { "calc_pi",         cmd_calc_pi      },
+    { "main_time_exec",  main_time_exec   },
+    { "main_time_reset", main_time_reset  },
+};
 
-//#define COMMAND_COUNT (sizeof(commands) / sizeof(commands[0]))
 const uint command_count = sizeof(commands) / sizeof(commands[0]);
-
-
 
 void handle_command(const char *command)
 {
@@ -161,7 +135,8 @@ void read_line(void)
         return;
     }
 
-    if (line_length + 1 < LINE_SIZE)
+    // в строку попадают только печатные символы, управляющие байты отбрасываются
+    if (symbol >= 32 && symbol < 127 && line_length + 1 < LINE_SIZE)
     {
         line[line_length] = (char)symbol;
         line_length = line_length + 1;
@@ -180,42 +155,24 @@ void blink(void)
     }
 }
 
-
-
 int main()
 {
+    // инициализируем стандартный ввод-вывод и светодиод
     stdio_init_all();
-
     led_init();
 
-    //gpio_init(BUTTON_PIN);
-    //gpio_set_dir(BUTTON_PIN, GPIO_IN);
-    //gpio_pull_up(BUTTON_PIN);
-
-    bool previous = true;
+    // запоминаем начальное показание часов для профилирования
+    profiling_init();
 
     while (1)
     {
+        // учитываем прошлую итерацию
+        profiling_iteration();
+
+        // мигаем светодиодом
         blink();
 
+        // принимаем команды
         read_line();
     }
-
-/*
-    while (1)
-    {
-        bool current = get_button_debounce(BUTTON_PIN);
-
-        if (previous == true && current == false)
-        {
-            led_toggle();
-            LOG_INF("led %s\n", led_is_on() ? "on" : "off");
-        }
-
-        previous = current;
-
-        read_line();
-    }
-        */
-        
 }
