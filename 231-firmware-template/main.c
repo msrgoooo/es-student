@@ -6,6 +6,7 @@
 #include "api.h"
 #include "led-task.h"
 #include "button-task.h"
+#include "pi-task.h"
 
 int main(void)
 {
@@ -20,6 +21,7 @@ int main(void)
         profiling_iteration();
         button_task_handle();
         led_task_handle();
+        pi_task_handle();
 
         const command_t *command = stdio_text_protocol_handle();
         if (command != NULL)
