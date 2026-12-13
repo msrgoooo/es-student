@@ -8,6 +8,7 @@
 #include "pico/stdlib.h"
 #include "device.h"
 #include "profiling.h"
+#include "led-task.h"
 
 #define CALC_PI_DEFAULT_TERMS 1000000
 
@@ -120,6 +121,76 @@ static void cmd_main_time_reset(const command_t *command)
     printf("max reset\n");
 }
 
+// ---------------------------------------------------------------- led
+
+static const char *led_state_name(led_state_t state)
+{
+    switch (state)
+    {
+    case LED_STATE_OFF:   return "off";
+    case LED_STATE_ON:    return "on";
+    case LED_STATE_BLINK: return "blink";
+    }
+
+    return "unknown";
+}
+
+// общий ответ всех четырёх команд светодиода
+static void led_print_status(void)
+{
+    printf("led: %s, period %lu ms\n",
+           led_state_name(led_task_get_state()),
+           (unsigned long)led_task_get_period_ms());
+}
+
+static void cmd_led_enable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_ON);
+    led_print_status();
+}
+
+static void cmd_led_disable(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_OFF);
+    led_print_status();
+}
+
+static void cmd_led_blink(const command_t *command)
+{
+    (void)command;
+    led_task_set_state(LED_STATE_BLINK);
+    led_print_status();
+}
+
+static void cmd_led_period(const command_t *command)
+{
+    // ровно один аргумент — period_ms
+    if (command->argc != 1)
+    {
+        printf("error: usage led_period <period_ms>\n");
+        return;
+    }
+
+    uint32_t period_ms = 0;
+
+    if (!parse_u32(command->argv[0], &period_ms))
+    {
+        printf("error: usage led_period <period_ms>\n");
+        return;
+    }
+
+    if (period_ms == 0)
+    {
+        printf("error: led_period must be greater than zero\n");
+        return;
+    }
+
+    led_task_set_period_ms(period_ms);
+    led_print_status();
+}
+
 // ---------------------------------------------------------------- таблица
 
 static const api_command_t api_commands[] = {
@@ -128,6 +199,10 @@ static const api_command_t api_commands[] = {
     { "calc_pi",         "calculate pi: calc_pi [terms]", cmd_calc_pi },
     { "main_time_exec",  "superloop iteration: average and maximum", cmd_main_time_exec },
     { "main_time_reset", "reset maximum iteration", cmd_main_time_reset },
+    { "led_enable",      "turn led on", cmd_led_enable },
+    { "led_disable",     "turn led off", cmd_led_disable },
+    { "led_blink",       "blink led", cmd_led_blink },
+    { "led_period",      "set blink period: led_period <period_ms>", cmd_led_period },
 };
 
 static const uint32_t api_command_count =
