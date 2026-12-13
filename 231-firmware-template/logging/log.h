@@ -10,7 +10,7 @@
 #define LOG_LEVEL LOG_LEVEL_DBG
 #endif
 
-void log_version(void);
+// Префикс строки журнала: уровень, функция, строка
 void log_prefix(const char *level, const char *function, int line);
 
 #define LOG_ERR(...)                                \

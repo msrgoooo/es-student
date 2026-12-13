@@ -23,12 +23,27 @@ typedef struct
     api_command_callback_t callback;
 } api_command_t;
 
-// ---------------------------------------------------------------- обработчики
+// ---------------------------------------------------------------- info
 
 static void cmd_info(const command_t *command)
 {
     (void)command;
-    device_info();
+
+    device_info_t info;
+    device_get_info(&info);
+
+    // паспорт по приложению Б: первые две строки — имя проекта и версия прошивки
+    printf("%s\n", PROJECT_NAME);
+    printf("%s v%s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
+
+    printf("repo: %s\n", DEVICE_REPO);
+    printf("board: %s\n", info.board);
+    printf("serial: %s\n", info.serial);
+    printf("chip: manufacturer 0x%03x, part 0x%04x, revision %u\n",
+           (unsigned)info.manufacturer,
+           (unsigned)info.part,
+           (unsigned)info.revision);
+    printf("pico-sdk: %s\n", info.sdk_version);
 }
 
 static void cmd_uptime(const command_t *command)
@@ -62,20 +77,43 @@ static bool parse_u32(const char *text, uint32_t *value)
     return true;
 }
 
-// ---------------------------------------------------------------- main loop
+// ---------------------------------------------------------------- profiling
 
-static void cmd_main_time_exec(const command_t *command)
+static const char *profiling_stopwatch_names[] = {
+    "loop", "command", "led", "button", "pi",
+};
+
+static const uint32_t profiling_names_count =
+    sizeof(profiling_stopwatch_names) / sizeof(profiling_stopwatch_names[0]);
+
+static void cmd_profiling(const command_t *command)
 {
     (void)command;
-    printf("iteration avg %.2f us, max %u us\n",
-           profiling_avg_us(), (unsigned)profiling_max_us());
+
+    for (uint32_t i = 0; i < profiling_names_count; i++)
+    {
+        profiling_result_t result;
+
+        if (!profiling_get(i, &result))
+        {
+            continue;
+        }
+
+        // формат приложения Б:
+        // loop       count 1111613    mean 9.96 us  max 745 us
+        printf("%-9s  count %-10lu  mean %.2f us  max %lu us\n",
+               result.name,
+               (unsigned long)result.count,
+               result.mean_us,
+               (unsigned long)result.max_us);
+    }
 }
 
-static void cmd_main_time_reset(const command_t *command)
+static void cmd_profiling_reset(const command_t *command)
 {
     (void)command;
-    profiling_reset_max();
-    printf("max reset\n");
+    profiling_reset();
+    printf("profiling reset\n");
 }
 
 // ---------------------------------------------------------------- led
@@ -227,8 +265,8 @@ static void cmd_pi(const command_t *command)
 static const api_command_t api_commands[] = {
     { "info",            "device passport",                          cmd_info },
     { "uptime",          "time since reset",                         cmd_uptime },
-    { "main_time_exec",  "superloop iteration: average and maximum", cmd_main_time_exec },
-    { "main_time_reset", "reset maximum iteration",                  cmd_main_time_reset },
+    { "profiling",       "print all stopwatches",                    cmd_profiling },
+    { "profiling_reset", "reset all stopwatches",                    cmd_profiling_reset },
     { "led_enable",      "turn led on",                              cmd_led_enable },
     { "led_disable",     "turn led off",                             cmd_led_disable },
     { "led_blink",       "blink led",                                cmd_led_blink },

@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+// Константы прошивки — пока остаются здесь
 #define PROJECT_NAME      "231-firmware-template"
 #define FIRMWARE_NAME     "es-led-module"
 #define FIRMWARE_VERSION  "1.1.0"
@@ -12,16 +13,16 @@
 #define DEVICE_BOARD "unknown"
 #endif
 
-struct info_t
+// Сведения о плате: заполняется device_get_info()
+typedef struct
 {
-    uint32_t version;
-    uint8_t  revision;
-    char     name[13];
-};
+    const char *board;          // тип платы
+    char        serial[17];     // 16 hex-цифр + '\0'
+    uint32_t    manufacturer;   // производитель кристалла
+    uint32_t    part;           // изделие
+    uint32_t    revision;       // ревизия кристалла
+    const char *sdk_version;    // версия Pico SDK
+} device_info_t;
 
-extern struct info_t device_card;
-
-void device_info(void);
-void fw_info(void);
-void dev_info(void);
-void boot_info(void);
+// Заполняет структуру по указателю. Ничего не печатает.
+void device_get_info(device_info_t *info);
