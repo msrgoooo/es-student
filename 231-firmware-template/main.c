@@ -5,30 +5,22 @@
 #include "stdio-text-protocol.h"
 #include "api.h"
 #include "led-task.h"
+#include "button-task.h"
 
 int main(void)
 {
-    // стандартный ввод-вывод
     stdio_init_all();
-
-    // задача светодиода: настройка вывода, состояние «мигает», период 1000 мс
     led_task_init();
-
-    // начальное показание часов для профилирования
+    button_task_init();
     profiling_init();
-
-    // готовим протокол до входа в суперцикл
     stdio_text_protocol_init();
 
     while (1)
     {
-        // учитываем прошлую итерацию
         profiling_iteration();
-
-        // задача светодиода
+        button_task_handle();
         led_task_handle();
 
-        // принятая строка становится командой, команда — действием прибора
         const command_t *command = stdio_text_protocol_handle();
         if (command != NULL)
         {

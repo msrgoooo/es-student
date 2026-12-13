@@ -9,6 +9,7 @@
 #include "device.h"
 #include "profiling.h"
 #include "led-task.h"
+#include "button-task.h"
 
 #define CALC_PI_DEFAULT_TERMS 1000000
 
@@ -191,18 +192,29 @@ static void cmd_led_period(const command_t *command)
     led_print_status();
 }
 
+// ---------------------------------------------------------------- button
+
+static void cmd_button(const command_t *command)
+{
+    (void)command;
+    printf("button: %s, presses %lu\n",
+           button_task_is_pressed() ? "pressed" : "released",
+           (unsigned long)button_task_get_press_count());
+}
+
 // ---------------------------------------------------------------- таблица
 
 static const api_command_t api_commands[] = {
-    { "info",            "device passport", cmd_info },
-    { "uptime",          "time since reset", cmd_uptime },
-    { "calc_pi",         "calculate pi: calc_pi [terms]", cmd_calc_pi },
+    { "info",            "device passport",                          cmd_info },
+    { "uptime",          "time since reset",                         cmd_uptime },
+    { "calc_pi",         "calculate pi: calc_pi [terms]",            cmd_calc_pi },
     { "main_time_exec",  "superloop iteration: average and maximum", cmd_main_time_exec },
-    { "main_time_reset", "reset maximum iteration", cmd_main_time_reset },
-    { "led_enable",      "turn led on", cmd_led_enable },
-    { "led_disable",     "turn led off", cmd_led_disable },
-    { "led_blink",       "blink led", cmd_led_blink },
+    { "main_time_reset", "reset maximum iteration",                  cmd_main_time_reset },
+    { "led_enable",      "turn led on",                              cmd_led_enable },
+    { "led_disable",     "turn led off",                             cmd_led_disable },
+    { "led_blink",       "blink led",                                cmd_led_blink },
     { "led_period",      "set blink period: led_period <period_ms>", cmd_led_period },
+    { "button",          "button state and press count",             cmd_button },
 };
 
 static const uint32_t api_command_count =
