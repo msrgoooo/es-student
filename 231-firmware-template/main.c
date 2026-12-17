@@ -1,15 +1,14 @@
 #include <stdio.h>
-#include "pico/stdlib.h"
 #include "logging/log.h"
 #include "profiling/profiling.h"
 #include "stdio-text-protocol/stdio-text-protocol.h"
 #include "firmware.h"
-#include "api.h"
-#include "led-task.h"
-#include "button-task.h"
-#include "pi-task.h"
+#include "platform/platform.h"
+#include "api/api.h"
+#include "led-task/led-task.h"
+#include "button-task/button-task.h"
+#include "pi-task/pi-task.h"
 
-// номера секундомеров выбирает main.c
 typedef enum
 {
     STOPWATCH_LOOP = 0,
@@ -21,15 +20,14 @@ typedef enum
 
 int main(void)
 {
-    stdio_init_all();
+    platform_init();
 
     LOG_INF("%s %s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
 
+    stdio_text_protocol_init();
     led_task_init();
     button_task_init();
-    stdio_text_protocol_init();
 
-    // заводим секундомеры с именами из приложения Б
     profiling_stopwatch_init(STOPWATCH_LOOP,    "loop");
     profiling_stopwatch_init(STOPWATCH_COMMAND, "command");
     profiling_stopwatch_init(STOPWATCH_LED,     "led");
@@ -52,7 +50,6 @@ int main(void)
         pi_task_handle();
         profiling_stop(STOPWATCH_PI);
 
-        // приём символа и выполнение команды — между стартом и остановкой STOPWATCH_COMMAND
         profiling_start(STOPWATCH_COMMAND);
         const command_t *command = stdio_text_protocol_handle();
         if (command != NULL)

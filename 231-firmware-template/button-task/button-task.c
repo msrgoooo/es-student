@@ -1,16 +1,10 @@
-#include "button-task.h"
+#include "button-task/button-task.h"
 
 #include <stdbool.h>
 #include <stdint.h>
 
-#include "hardware/gpio.h"
+#include "platform/platform.h"
 #include "systime/systime.h"
-
-#include "led-task.h"
-
-#ifndef BUTTON_PIN
-#define BUTTON_PIN 15
-#endif
 
 #define BUTTON_DEBOUNCE_US 20000
 
@@ -25,17 +19,8 @@ static button_state_t button_state = BUTTON_STATE_RELEASED;
 static uint64_t button_changed_us = 0;
 static uint32_t button_press_count = 0;
 
-static bool button_level_pressed(void)
-{
-    return gpio_get(BUTTON_PIN) == 0;
-}
-
 void button_task_init(void)
 {
-    gpio_init(BUTTON_PIN);
-    gpio_set_dir(BUTTON_PIN, GPIO_IN);
-    gpio_pull_up(BUTTON_PIN);
-
     button_state = BUTTON_STATE_RELEASED;
     button_changed_us = systime_us();
     button_press_count = 0;
@@ -54,7 +39,7 @@ uint32_t button_task_get_press_count(void)
 
 void button_task_handle(void)
 {
-    bool pressed = button_level_pressed();
+    bool pressed = platform_button_read();
     uint64_t now_us = systime_us();
 
     switch (button_state)
@@ -76,7 +61,6 @@ void button_task_handle(void)
         {
             button_state = BUTTON_STATE_PRESSED;
             button_press_count++;
-            led_task_next_state();
         }
         break;
 
