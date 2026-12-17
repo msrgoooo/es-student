@@ -3,7 +3,6 @@
 #include "pico/stdlib.h"
 #include "hardware/gpio.h"
 
-// номера выводов знает только platform.c
 #ifndef PLATFORM_LED_PIN
 #define PLATFORM_LED_PIN 25
 #endif
@@ -32,6 +31,5 @@ void platform_led_set(bool on)
 
 bool platform_button_read(void)
 {
-    // нажатая кнопка замыкает вывод на землю и даёт ноль
     return gpio_get(PLATFORM_BUTTON_PIN) == 0;
 }

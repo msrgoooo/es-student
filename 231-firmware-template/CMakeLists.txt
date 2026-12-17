@@ -27,8 +27,6 @@ add_library(platform STATIC
     platform/platform.c
 )
 
-# путь к заголовкам — папка проекта:
-# platform находит platform/platform.h, logic через этот же путь — firmware.h
 target_include_directories(platform PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
@@ -41,21 +39,18 @@ target_link_libraries(platform PRIVATE
 # логика прибора: задачи и команды, без SDK
 # ---------------------------------------------------------------------------
 add_library(logic STATIC
-    api/api.c
-    api/api-callbacks.c
-    led-task/led-task.c
-    button-task/button-task.c
-    pi-task/pi-task.c
+    logic/api/api.c
+    logic/api/api-callbacks.c
+    logic/led-task/led-task.c
+    logic/button-task/button-task.c
+    logic/pi-task/pi-task.c
 )
 
-# путь к заголовкам — папка logic; заголовки подключаются с именем модуля:
-# #include "api/api.h", #include "led-task/led-task.h" и т.д.
 target_include_directories(logic PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/logic
     ${CMAKE_CURRENT_SOURCE_DIR}
 )
 
-# stdio_text_protocol — PUBLIC: его заголовок (command_t) виден и main.c
-# остальные библиотеки — PRIVATE: logic использует их внутри себя
 target_link_libraries(logic
     PUBLIC
         stdio_text_protocol
@@ -64,6 +59,7 @@ target_link_libraries(logic
         logging
         profiling
         systime
+        platform
 )
 
 # ---------------------------------------------------------------------------
@@ -73,8 +69,6 @@ add_executable(${PROJECT_NAME}
     ${CMAKE_CURRENT_SOURCE_DIR}/main.c
 )
 
-# main.c использует LOG_* (logging) и секундомеры (profiling) напрямую,
-# поэтому logging и profiling нужны и проекту, не только logic
 target_link_libraries(${PROJECT_NAME}
     pico_stdlib
     platform

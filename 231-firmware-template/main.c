@@ -26,7 +26,9 @@ int main(void)
 
     stdio_text_protocol_init();
     led_task_init();
-    button_task_init();
+
+    // нажатие переводит светодиод в следующее состояние
+    button_task_init(led_task_next_state);
 
     profiling_stopwatch_init(STOPWATCH_LOOP,    "loop");
     profiling_stopwatch_init(STOPWATCH_COMMAND, "command");

@@ -1,6 +1,7 @@
 #include "button-task/button-task.h"
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "platform/platform.h"
@@ -18,12 +19,14 @@ typedef enum {
 static button_state_t button_state = BUTTON_STATE_RELEASED;
 static uint64_t button_changed_us = 0;
 static uint32_t button_press_count = 0;
+static button_task_callback_t button_on_press = NULL;
 
-void button_task_init(void)
+void button_task_init(button_task_callback_t on_press)
 {
     button_state = BUTTON_STATE_RELEASED;
     button_changed_us = systime_us();
     button_press_count = 0;
+    button_on_press = on_press;
 }
 
 bool button_task_is_pressed(void)
@@ -61,6 +64,11 @@ void button_task_handle(void)
         {
             button_state = BUTTON_STATE_PRESSED;
             button_press_count++;
+
+            if (button_on_press != NULL)
+            {
+                button_on_press();
+            }
         }
         break;
 
