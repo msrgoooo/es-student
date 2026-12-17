@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include "pico/stdlib.h"
-#include "log.h"
-#include "device.h"
-#include "profiling.h"
-#include "stdio-text-protocol.h"
+#include "logging/log.h"
+#include "profiling/profiling.h"
+#include "stdio-text-protocol/stdio-text-protocol.h"
+#include "firmware.h"
 #include "api.h"
 #include "led-task.h"
 #include "button-task.h"

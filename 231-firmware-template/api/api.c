@@ -5,9 +5,10 @@
 #include <string.h>
 #include <stdint.h>
 
-#include "pico/stdlib.h"
-#include "device.h"
-#include "profiling.h"
+#include "device/device.h"
+#include "profiling/profiling.h"
+#include "systime/systime.h"
+#include "firmware.h"
 #include "led-task.h"
 #include "button-task.h"
 #include "pi-task.h"
@@ -32,11 +33,10 @@ static void cmd_info(const command_t *command)
     device_info_t info;
     device_get_info(&info);
 
-    // паспорт по приложению Б: первые две строки — имя проекта и версия прошивки
-    printf("%s\n", PROJECT_NAME);
+    printf("%s\n", FIRMWARE_PROJECT);
     printf("%s v%s\n", FIRMWARE_NAME, FIRMWARE_VERSION);
 
-    printf("repo: %s\n", DEVICE_REPO);
+    printf("repo: %s\n", FIRMWARE_REPO);
     printf("board: %s\n", info.board);
     printf("serial: %s\n", info.serial);
     printf("chip: manufacturer 0x%03x, part 0x%04x, revision %u\n",
@@ -49,7 +49,7 @@ static void cmd_info(const command_t *command)
 static void cmd_uptime(const command_t *command)
 {
     (void)command;
-    printf("uptime: %llu ms\n", time_us_64() / 1000);
+    printf("uptime: %llu ms\n", (unsigned long long)systime_ms());
 }
 
 static bool parse_u32(const char *text, uint32_t *value)
@@ -90,6 +90,10 @@ static void cmd_profiling(const command_t *command)
 {
     (void)command;
 
+#if !PROFILING_ENABLED
+    printf("profiling is disabled in this build\n");
+    return;
+#else
     for (uint32_t i = 0; i < profiling_names_count; i++)
     {
         profiling_result_t result;
@@ -99,14 +103,13 @@ static void cmd_profiling(const command_t *command)
             continue;
         }
 
-        // формат приложения Б:
-        // loop       count 1111613    mean 9.96 us  max 745 us
         printf("%-9s  count %-10lu  mean %.2f us  max %lu us\n",
                result.name,
                (unsigned long)result.count,
                result.mean_us,
                (unsigned long)result.max_us);
     }
+#endif
 }
 
 static void cmd_profiling_reset(const command_t *command)
@@ -130,7 +133,6 @@ static const char *led_state_name(led_state_t state)
     return "unknown";
 }
 
-// общий ответ всех четырёх команд светодиода
 static void led_print_status(void)
 {
     printf("led: %s, period %lu ms\n",
